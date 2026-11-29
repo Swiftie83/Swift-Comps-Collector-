@@ -95,6 +95,7 @@ button.gold:hover,.tab.on:hover{background:var(--gold2);border-color:var(--gold2
 button.red{color:var(--bad);background:#fff}
 .tabs{gap:8px;margin-bottom:16px}
 .tab{background:#f1f5f9}
+.tabs a.tab{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;color:inherit;cursor:pointer}
 table{font-size:12px;min-width:860px}
 th{font-size:10px;letter-spacing:.04em;color:var(--mut);padding:8px;border-bottom:1px solid var(--line)}
 td{padding:7px 8px;border-bottom:1px solid rgba(219,227,236,.7)}
@@ -128,6 +129,19 @@ td input{padding:6px 8px;font-size:12px;border-width:1px}
 .saved{background:#f8fafc;border:1px solid var(--line);border-radius:8px}
 .rules{color:var(--mut);font-size:12px;line-height:1.65}
 @media(max-width:760px){body{padding:10px}.hero{padding:16px}.card{padding:16px}.board{grid-template-columns:1fr}}
+@media print{
+  @page{size:landscape;margin:12mm}
+  body{background:#fff!important;padding:0!important;color:#111!important}
+  .wrap{max-width:none!important;width:100%!important}
+  .hero,.card{box-shadow:none!important;break-inside:avoid;border:1px solid #bbb!important}
+  .hero{background:#fff!important;color:#111!important}
+  .hero p,.hero .brand,.hero .badge{color:#333!important}
+  .no-print,.tabs button,.tabs a,.btns, input[type=file],.drop{display:none!important}
+  input{border:0!important;padding:2px!important;color:#111!important}
+  table{font-size:9px!important}
+  .card{margin-bottom:10px!important;padding:12px!important}
+  .chart{break-inside:avoid}
+}
 </style></head><body><div class="wrap">
 
 <header class="hero"><div><div class="brand">SWIFT EQUITY SOLUTIONS</div>
@@ -138,13 +152,13 @@ td input{padding:6px 8px;font-size:12px;border-width:1px}
 <div class="card"><h2>Subject Property</h2><p class="sub">Every comp gets graded against this property.</p>
 <div class="row">
 <div style="flex:3;min-width:220px"><label>Address</label><input id="sAddr" placeholder="123 Main St, Harrisburg PA"></div>
-<div><label>Beds</label><input id="sBeds" type="number" value="3" step="1"></div>
-<div><label>Baths</label><input id="sBaths" type="number" value="2" step="0.5"></div>
-<div><label>Sq Ft</label><input id="sSqft" type="number" value="1500"></div>
+<div><label>Beds</label><input id="sBeds" type="number" placeholder="Beds" step="1"></div>
+<div><label>Baths</label><input id="sBaths" type="number" placeholder="Baths" step="0.5"></div>
+<div><label>Sq Ft</label><input id="sSqft" type="number" placeholder="Sq Ft"></div>
 </div></div>
 
 <div class="card">
-<div class="tabs"><button type="button" class="tab on" data-t="manual">✍️ Manual</button><button type="button" class="tab" data-t="csv">📤 Upload CSV</button><button type="button" class="tab" data-t="saved">💾 Sessions</button></div>
+<div class="tabs"><button type="button" class="tab on" data-t="manual">✍️ Manual</button><button type="button" class="tab" data-t="csv">📤 Upload CSV</button><button type="button" class="tab" data-t="saved">💾 Sessions</button><a class="tab comps-link" id="propwire" href="https://propwire.com/search" target="_blank" rel="noopener noreferrer">🔎 Comps</a></div>
 
 <div id="p-manual"><h2>Comps <span id="cnt" style="font-size:13px;color:var(--mut)">(0/6)</span></h2>
 <p class="sub">Add 3–6 sold comps. Uncheck “Use” to bench a comp. Outliers are flagged for review, never silently dropped.</p>
@@ -185,7 +199,7 @@ td input{padding:6px 8px;font-size:12px;border-width:1px}
 <div class="st"><div class="l">Ask vs MAO</div><div class="v" id="kGap" style="font-size:17px">—</div></div></div></div>
 
 <div class="card"><h2>Per-Comp Breakdown</h2><div id="detail" class="rules">Add comps to see the breakdown.</div>
-<div class="btns"><button type="button" class="gold" id="copy">📋 Copy Report</button><button id="expCsv">⬇ CSV</button><button id="expJson">⬇ JSON</button></div>
+<div class="btns no-print"><button type="button" class="gold" id="copy">📋 Copy Report</button><button id="expCsv">⬇ CSV</button><button type="button" id="printPdf">🖨 Print PDF</button></div>
 <div class="rules"><b style="color:var(--gold)">Grading rules:</b> REJECT = missing data, sq ft &gt;20% off, or sold &gt;12 mo ago. REVIEW = sold 180+ days, bed/bath mismatch, or $/sf outlier (MAD). Score starts at 100 and loses points for every gap. Set grade caps at 40 if fewer than 3 comps are usable.</div></div>
 </div>
 
@@ -287,6 +301,7 @@ function deal(arv,ok){
 ['dPct','dRep','dFee','dAsk'].forEach(i=>$(i).addEventListener('input',()=>deal(window._arv||0,(window._N||[]).some(n=>n.st==='ok'||n.st==='review'))));
 ['sBeds','sBaths','sSqft'].forEach(i=>$(i).addEventListener('input',render));
 $('sAddr').addEventListener('input',()=>{document.title=($('sAddr').value||'Comps')+' | Swift Comps Collector™'});
+$('printPdf').onclick=()=>window.print();
 
 function fmt(v){const n=pm(v);return n?'$'+n.toLocaleString('en-US'):''}
 function upd(id,k,v){const c=comps.find(x=>x._id===id);if(c){c[k]=v;render()}}
@@ -298,7 +313,7 @@ $('clear').onclick=()=>{if(comps.length&&confirm('Remove all comps?')){comps=[];
 $('demo').onclick=()=>{comps=[];[['1428 Maple Dr',312000,3,2,1520,40],['2210 Oak Ridge Ln',298500,3,2,1480,65],['885 Cedar Ct',325000,3,2,1580,95],['4102 Aspen Blvd',305000,3,2,1495,120],['3391 Birch Way',410000,4,3,2100,150],['1555 Willow St',189000,2,1,980,430]]
   .forEach(r=>add({address:r[0],price:fmt(r[1]),beds:r[2],baths:r[3],sqft:r[4],date:iso(r[5])}));render()};
 
-document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{
+document.querySelectorAll('.tab[data-t]').forEach(t=>t.onclick=()=>{
   document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x===t));
   ['manual','csv','saved'].forEach(k=>$('p-'+k).classList.toggle('hidden',k!==t.dataset.t));
   if(t.dataset.t==='saved')list()});
@@ -408,6 +423,5 @@ function report(){const N=window._N||[];
 function dl(name,txt,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type}));a.download=name;a.click()}
 $('copy').onclick=async()=>{try{await navigator.clipboard.writeText(report());alert('Report copied.')}catch(e){prompt('Copy report:',report())}};
 $('expCsv').onclick=()=>dl('comps.csv','Address,Sale Price,Beds,Baths,Sq Ft,Sold Date\n'+comps.map(c=>[c.address,pm(c.price),c.beds,c.baths,c.sqft,c.date].join(',')).join('\n'),'text/csv');
-$('expJson').onclick=()=>dl('comps.json',JSON.stringify({subject:$('sAddr').value,comps},null,2),'application/json');
 render();
 </script></body></html>
