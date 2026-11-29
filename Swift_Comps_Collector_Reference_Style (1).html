@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Swift Comps Collector™ | Championship Comp Analysis</title>
+<style>
+:root{--bg:#f3faf5;--p:#ffffff;--p2:#edf6ef;--line:#d5e5d9;--gold:#2f8f57;--gold2:#58b879;--txt:#183326;--mut:#61776a;--good:#23864d;--warn:#b7791f;--bad:#c43d4b;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:linear-gradient(180deg,#f7fcf8 0%,#edf6ef 100%) fixed;color:var(--txt);font-family:'Segoe UI',system-ui,sans-serif;padding:20px}
+.wrap{max-width:1280px;margin:auto}
+.hero{position:relative;overflow:hidden;border:2px solid var(--gold);border-radius:20px;padding:26px 30px;margin-bottom:20px;background:linear-gradient(120deg,#e7f5eb,#ffffff 65%);box-shadow:0 8px 28px rgba(35,100,60,.10);display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+.hero:before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(115deg,transparent 0 22px,rgba(47,143,87,.06) 22px 44px)}
+.hero>*{position:relative}
+.brand{color:var(--gold);font-weight:900;letter-spacing:4px;font-size:12px}
+h1{margin:4px 0 6px;font-size:clamp(26px,4vw,42px);font-weight:900;text-transform:uppercase;letter-spacing:1px}
+h1 b{background:linear-gradient(90deg,var(--gold),var(--gold2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{margin:0;color:var(--mut);font-size:14px}
+.badge{background:var(--gold);color:#111;font-weight:900;padding:10px 16px;border-radius:999px;font-size:12px;letter-spacing:2px;transform:skew(-8deg)}
+.card{background:var(--p);border:1px solid var(--line);border-radius:18px;padding:22px;margin-bottom:20px}
+h2{margin:0 0 4px;font-size:20px;text-transform:uppercase;letter-spacing:1px;color:var(--gold)}
+.sub{color:var(--mut);font-size:13px;margin:0 0 16px}
+label{display:block;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.8px;color:var(--mut);margin-bottom:5px}
+input,textarea{width:100%;padding:11px 12px;border-radius:9px;border:2px solid var(--line);background:#ffffff;color:var(--txt);font-size:15px;font-family:inherit;outline:none}
+input:focus,textarea:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(47,143,87,.14)}
+.row{display:flex;gap:12px;flex-wrap:wrap}.row>div{flex:1;min-width:110px}
+.btns{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}
+button{padding:11px 16px;border:0;border-radius:9px;font-weight:800;font-size:13px;cursor:pointer;font-family:inherit;text-transform:uppercase;letter-spacing:.5px;background:var(--p2);color:var(--txt);border:1px solid var(--line)}
+button:hover{border-color:var(--gold)}
+button.gold{background:linear-gradient(90deg,var(--gold),var(--gold2));color:#fff;border:0}
+button.red{color:var(--bad)}
+.tabs{display:flex;gap:6px;margin-bottom:16px;flex-wrap:wrap}
+.tab.on{background:var(--gold);color:#fff;border-color:var(--gold)}
+table{width:100%;border-collapse:collapse;font-size:13px;min-width:860px}
+th{text-align:left;font-size:10.5px;text-transform:uppercase;letter-spacing:.8px;color:var(--mut);padding:8px 6px;border-bottom:2px solid var(--line)}
+td{padding:7px 6px;border-bottom:1px solid var(--line);vertical-align:middle}
+td input{padding:8px;font-size:13px;border-width:1px}
+tr.reject{background:rgba(255,77,99,.08)}tr.reject td:not(:last-child):not(:first-child) input{opacity:.55}
+.tag{display:inline-block;padding:2px 7px;border-radius:5px;font-size:10px;font-weight:900;margin:1px 2px 1px 0;border:1px solid}
+.tag.bad{color:#ff8b9a;border-color:#7a2531;background:rgba(255,77,99,.15)}
+.tag.warn{color:#ffe07a;border-color:#7a6320;background:rgba(255,210,63,.13)}
+.tag.good{color:#7df2b8;border-color:#1f6b46;background:rgba(46,229,138,.13)}
+.score{font-weight:900;font-size:16px}
+.board{display:grid;grid-template-columns:230px 1fr;gap:20px;align-items:center}
+.gauge{width:200px;height:200px;border-radius:50%;margin:auto;display:grid;place-items:center;background:conic-gradient(var(--c,var(--gold)) calc(var(--v,0)*1%),#222a35 0)}
+.gauge div{width:158px;height:158px;border-radius:50%;background:var(--p);display:grid;place-items:center;text-align:center}
+.gauge .n{font-size:50px;font-weight:900;line-height:1;color:var(--c,var(--gold))}
+.gauge .g{font-size:11px;letter-spacing:2px;color:var(--mut);font-weight:800}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.st{background:#f7fbf8;border:1px solid var(--line);border-left:4px solid var(--gold);border-radius:10px;padding:12px}
+.st .l{font-size:10.5px;text-transform:uppercase;letter-spacing:.8px;color:var(--mut)}
+.st .v{font-size:22px;font-weight:900;margin-top:3px}
+.st.big{border-left-color:var(--good)}.st.big .v{color:var(--good)}
+.alert{padding:13px 15px;border-radius:10px;font-weight:700;font-size:14px;margin:14px 0;border:2px solid}
+.alert.bad{background:#fff0f1;border-color:var(--bad);color:#8d2632}
+.alert.warn{background:#fff7e6;border-color:var(--warn);color:#76500e}
+.alert.good{background:#e8f6ec;border-color:var(--good);color:#205c38}
+.alert.info{background:#f3f8f4;border-color:var(--line);color:var(--mut)}
+.chart{position:relative;display:flex;align-items:flex-end;gap:10px;height:190px;padding:10px 6px 24px;border-bottom:2px solid var(--line);margin-top:10px}
+.bar{flex:1;min-width:30px;background:linear-gradient(180deg,var(--gold2),var(--gold));border-radius:6px 6px 0 0;position:relative;transition:.4s}
+.bar.reject{background:#f5dfe2;opacity:.9}.bar.review{background:linear-gradient(180deg,#f2c66d,#d69a2d)}
+.bar span{position:absolute;top:-17px;left:50%;transform:translateX(-50%);font-size:10px;font-weight:800;white-space:nowrap}
+.bar i{position:absolute;bottom:-20px;left:50%;transform:translateX(-50%);font-size:10px;color:var(--mut);font-style:normal}
+.med{position:absolute;left:0;right:0;border-top:2px dashed var(--good);z-index:2}
+.med em{position:absolute;right:0;top:-16px;font-size:10px;color:var(--good);font-style:normal;font-weight:800}
+.drop{border:2px dashed #55471a;border-radius:12px;padding:22px;text-align:center;margin-bottom:14px;background:#f7fbf8}
+.drop.over{border-color:var(--gold);background:#e7f5eb}
+.hidden{display:none!important}
+.mini{display:grid;gap:8px;margin-top:10px}
+.saved{display:flex;justify-content:space-between;align-items:center;gap:8px;background:#f7fbf8;border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.rules{font-size:12.5px;color:var(--mut);line-height:1.7}
+@media(max-width:760px){body{padding:10px}.board{grid-template-columns:1fr}}
+
+/* ALD Repair Estimator visual system: clean slate canvas, white cards, green actions, blue section labels */
+:root{--bg:#f8fafc;--p:#ffffff;--p2:#f1f5f9;--line:#dbe3ec;--gold:#22c55e;--gold2:#15803d;--txt:#0f1e33;--mut:#64748b;--good:#15803d;--warn:#d97706;--bad:#dc2626;--accent:#2563eb}
+body{background:var(--bg);color:var(--txt);font-family:Arial,'Helvetica Neue',Helvetica,sans-serif;padding:24px}
+.wrap{max-width:1400px}
+.hero{border:1px solid var(--line);border-radius:10px;padding:20px 24px;margin-bottom:20px;background:#fff;box-shadow:none}
+.hero:before{display:none}
+.brand{color:var(--primary-dark,var(--gold2));letter-spacing:1.5px;font-size:11px}
+h1{font-size:24px;letter-spacing:-.02em;text-transform:none;color:var(--txt)}
+h1 b{background:none;color:var(--gold2)}
+.hero p{font-size:13px;color:var(--mut)}
+.badge{background:#e8f7ed;color:#166534;border:1px solid #bbebca;transform:none;letter-spacing:.8px;padding:7px 12px}
+.card{border:1px solid var(--line);border-radius:10px;padding:20px;margin-bottom:20px;box-shadow:none}
+h2{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--accent);margin:0 0 8px}
+h3{color:var(--accent)!important}
+.sub{font-size:13px;color:var(--mut);margin:4px 0 14px}
+label{font-size:10px;font-weight:700;letter-spacing:.04em;color:var(--mut);margin-bottom:6px}
+input,textarea{padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:#f1f5f9;color:var(--txt);font:14px Arial,sans-serif}
+input:focus,textarea:focus{outline:2px solid var(--gold);border-color:transparent;box-shadow:none}
+button{padding:8px 14px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--txt);font:700 13px Arial,sans-serif;text-transform:none;letter-spacing:0}
+button:hover{border-color:var(--gold);background:#f8fafc}
+button.gold,.tab.on{background:var(--gold);border-color:var(--gold);color:#fff}
+button.gold:hover,.tab.on:hover{background:var(--gold2);border-color:var(--gold2)}
+button.red{color:var(--bad);background:#fff}
+.tabs{gap:8px;margin-bottom:16px}
+.tab{background:#f1f5f9}
+table{font-size:12px;min-width:860px}
+th{font-size:10px;letter-spacing:.04em;color:var(--mut);padding:8px;border-bottom:1px solid var(--line)}
+td{padding:7px 8px;border-bottom:1px solid rgba(219,227,236,.7)}
+td input{padding:6px 8px;font-size:12px;border-width:1px}
+.tag{border-radius:4px;font-size:9px;font-weight:700}
+.tag.bad{color:#991b1b;border-color:#fecaca;background:#fef2f2}
+.tag.warn{color:#92400e;border-color:#fde68a;background:#fffbeb}
+.tag.good{color:#166534;border-color:#bbf7d0;background:#f0fdf4}
+.score{font-size:14px}
+.board{grid-template-columns:200px 1fr;gap:20px}
+.gauge{width:180px;height:180px;background:conic-gradient(var(--c,var(--gold)) calc(var(--v,0)*1%),#e2e8f0 0)}
+.gauge div{width:142px;height:142px;background:#fff}
+.gauge .n{font-size:44px}
+.stats{gap:10px}
+.st{background:#f8fafc;border:1px solid var(--line);border-left:3px solid var(--gold);border-radius:8px;padding:12px}
+.st .l{font-size:10px;color:var(--mut)}
+.st .v{font-size:20px;color:var(--txt)}
+.st.big{border-left-color:var(--good);background:#f0fdf4}
+.st.big .v{color:var(--good)}
+.alert{border-width:1px;border-radius:8px;font-size:13px;padding:10px 12px}
+.alert.bad{background:#fef2f2;border-color:#fecaca;color:#991b1b}
+.alert.warn{background:#fffbeb;border-color:#fde68a;color:#92400e}
+.alert.good{background:#f0fdf4;border-color:#bbf7d0;color:#166534}
+.alert.info{background:#f8fafc;border-color:var(--line);color:var(--mut)}
+.chart{border-bottom:1px solid var(--line)}
+.bar{background:linear-gradient(180deg,#4ade80,#16a34a);border-radius:5px 5px 0 0}
+.bar.reject{background:#fecaca;opacity:1}.bar.review{background:linear-gradient(180deg,#fcd34d,#d97706)}
+.med{border-top:2px dashed var(--good)}
+.drop{border:2px dashed #cbd5e1;border-radius:8px;background:#f8fafc;padding:22px}
+.drop.over{border-color:var(--gold);background:#f0fdf4}
+.saved{background:#f8fafc;border:1px solid var(--line);border-radius:8px}
+.rules{color:var(--mut);font-size:12px;line-height:1.65}
+@media(max-width:760px){body{padding:10px}.hero{padding:16px}.card{padding:16px}.board{grid-template-columns:1fr}}
+</style></head><body><div class="wrap">
+
+<header class="hero"><div><div class="brand">SWIFT EQUITY SOLUTIONS</div>
+<h1>Swift Comps <b>Collector™</b></h1>
+<p>Load 3–6 comps. Get scored, ranked, outlier-checked, and walk out with ARV + MAO.</p></div>
+<div class="badge">COMPS • V2 PRO</div></header>
+
+<div class="card"><h2>Subject Property</h2><p class="sub">Every comp gets graded against this property.</p>
+<div class="row">
+<div style="flex:3;min-width:220px"><label>Address</label><input id="sAddr" placeholder="123 Main St, Harrisburg PA"></div>
+<div><label>Beds</label><input id="sBeds" type="number" value="3" step="1"></div>
+<div><label>Baths</label><input id="sBaths" type="number" value="2" step="0.5"></div>
+<div><label>Sq Ft</label><input id="sSqft" type="number" value="1500"></div>
+</div></div>
+
+<div class="card">
+<div class="tabs"><button type="button" class="tab on" data-t="manual">✍️ Manual</button><button type="button" class="tab" data-t="csv">📤 Upload CSV</button><button type="button" class="tab" data-t="saved">💾 Sessions</button></div>
+
+<div id="p-manual"><h2>Comps <span id="cnt" style="font-size:13px;color:var(--mut)">(0/6)</span></h2>
+<p class="sub">Add 3–6 sold comps. Uncheck “Use” to bench a comp. Outliers are flagged for review, never silently dropped.</p>
+<div class="btns"><button type="button" class="gold" id="add">+ Add Comp</button><button id="demo">Load Demo</button><button type="button" class="red" id="clear">Clear All</button></div>
+<div style="overflow-x:auto"><table><thead><tr><th>Use</th><th>Address / MLS</th><th>Sale Price</th><th>Beds</th><th>Baths</th><th>Sq Ft</th><th>Sold Date</th><th>Score</th><th>Flags</th><th></th></tr></thead><tbody id="body"></tbody></table></div>
+<div id="empty" class="alert info">No comps yet. Hit <b>+ Add Comp</b> or <b>Load Demo</b>.</div></div>
+
+<div id="p-csv" class="hidden"><h2>Upload Comps</h2><p class="sub">Upload a .csv or .txt file. Quoted addresses, commas inside fields, and common header names are supported. Required: Sale Price, Beds, Sq Ft, and Sold Date.</p>
+<div class="drop" id="drop"><b>📄 Drop a CSV file here</b><div class="sub" style="margin:6px 0">or</div><button type="button" id="pick">Choose CSV File</button><input type="file" id="file" accept=".csv,text/csv,.txt,text/plain" class="hidden" aria-label="Choose a CSV file"><div id="fileStatus" class="sub" style="margin:10px 0 0">Supported: .csv and .txt · Maximum 5 MB</div></div>
+<label>Or paste CSV</label><textarea id="paste" rows="5" placeholder="Address,Sale Price,Beds,Baths,Sq Ft,Sold Date"></textarea>
+<div class="btns"><button type="button" class="gold" id="imp">Import Comps</button></div></div>
+
+<div id="p-saved" class="hidden"><h2>Saved Sessions</h2><p class="sub">Stored in this browser only.</p>
+<div class="btns"><button type="button" class="gold" id="save">💾 Save Current</button></div><div class="mini" id="savedList"></div></div>
+</div>
+
+<div class="card"><h2>Championship Scoreboard</h2><p class="sub">Comp-set strength, value range, and deal math.</p>
+<div id="verdict"></div>
+<div class="board"><div class="gauge" id="gauge"><div><span class="n" id="gN">0</span><span class="g" id="gG">NO DATA</span></div></div>
+<div class="stats">
+<div class="st"><div class="l">Comps Used</div><div class="v" id="kUsed">0</div></div>
+<div class="st"><div class="l">Median Price</div><div class="v" id="kMed">—</div></div>
+<div class="st"><div class="l">Median $/SqFt</div><div class="v" id="kPpsf">—</div></div>
+<div class="st"><div class="l">Value Range</div><div class="v" id="kRange" style="font-size:17px">—</div></div>
+<div class="st"><div class="l">Spread</div><div class="v" id="kSpread">—</div></div>
+<div class="st big"><div class="l">Est. ARV</div><div class="v" id="kArv">—</div></div>
+</div></div>
+<h3 style="margin:22px 0 0;font-size:14px;letter-spacing:1px;color:var(--gold)">PRICE LINEUP</h3>
+<div class="chart" id="chart"></div>
+</div>
+
+<div class="card"><h2>Deal Calculator</h2><p class="sub">MAO = ARV × % − repairs − your fee. Uses the ARV above.</p>
+<div class="row"><div><label>ARV % (rule)</label><input id="dPct" type="number" value="70"></div>
+<div><label>Repairs ($)</label><input id="dRep" type="number" value="25000"></div>
+<div><label>Assignment Fee ($)</label><input id="dFee" type="number" value="15000"></div>
+<div><label>Seller Asking ($)</label><input id="dAsk" type="number" placeholder="optional"></div></div>
+<div class="stats" style="margin-top:14px"><div class="st big"><div class="l">Max Allowable Offer</div><div class="v" id="kMao">—</div></div>
+<div class="st"><div class="l">Ask vs MAO</div><div class="v" id="kGap" style="font-size:17px">—</div></div></div></div>
+
+<div class="card"><h2>Per-Comp Breakdown</h2><div id="detail" class="rules">Add comps to see the breakdown.</div>
+<div class="btns"><button type="button" class="gold" id="copy">📋 Copy Report</button><button id="expCsv">⬇ CSV</button><button id="expJson">⬇ JSON</button></div>
+<div class="rules"><b style="color:var(--gold)">Grading rules:</b> REJECT = missing data, sq ft &gt;20% off, or sold &gt;12 mo ago. REVIEW = sold 180+ days, bed/bath mismatch, or $/sf outlier (MAD). Score starts at 100 and loses points for every gap. Set grade caps at 40 if fewer than 3 comps are usable.</div></div>
+</div>
+
+<script>
+const $=id=>document.getElementById(id),MAX=6,MIN=3;
+let comps=[],seq=1;
+const money=n=>isFinite(n)&&n!=null?Number(n).toLocaleString('en-US',{style:'currency',currency:'USD',maximumFractionDigits:0}):'—';
+const pm=v=>parseFloat(String(v||'').replace(/[^0-9.-]/g,''))||0;
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const med=a=>{if(!a.length)return 0;const s=[...a].sort((x,y)=>x-y),m=s.length>>1;return s.length%2?s[m]:(s[m-1]+s[m])/2};
+const age=d=>{const t=new Date(d).getTime();return isNaN(t)?null:(Date.now()-t)/864e5};
+const iso=n=>new Date(Date.now()-n*864e5).toISOString().slice(0,10);
+const subj=()=>({beds:+$('sBeds').value||0,baths:+$('sBaths').value||0,sqft:+$('sSqft').value||0});
+
+function analyze(){
+  const s=subj();
+  const N=comps.map(c=>({c,p:pm(c.price),b:+c.beds||0,ba:+c.baths||0,sf:+c.sqft||0,a:age(c.date),f:[],st:'ok',score:100}));
+  N.forEach(n=>{
+    const{f}=n;let hard=false;
+    if(n.p<=0||n.b<=0||n.sf<=0||n.a===null){f.push(['bad','INCOMPLETE']);hard=true;n.score=0}
+    else{
+      const sd=s.sqft?Math.abs(n.sf-s.sqft)/s.sqft:0;
+      if(sd>.2){f.push(['bad','SQFT '+Math.round(sd*100)+'%']);hard=true}
+      n.score-=Math.min(30,sd*100*1.2);
+      if(s.beds&&n.b!==s.beds){f.push(['warn','BED Δ']);n.score-=10*Math.abs(n.b-s.beds)}
+      if(s.baths&&n.ba!==s.baths){f.push(['warn','BATH Δ']);n.score-=8*Math.abs(n.ba-s.baths)}
+      if(n.a>365){f.push(['bad','STALE']);hard=true}
+      else if(n.a>180){f.push(['warn','180d+']);n.score-=12}
+      else if(n.a>90)n.score-=5;
+    }
+    n.hard=hard;n.ppsf=n.sf?n.p/n.sf:0;
+  });
+  const pool=N.filter(n=>!n.hard&&n.c.use!==false);
+  const mp=med(pool.map(n=>n.ppsf)),mad=med(pool.map(n=>Math.abs(n.ppsf-med(pool.map(x=>x.ppsf)))));
+  pool.forEach(n=>{
+    const dev=mp?Math.abs(n.ppsf-mp)/mp:0,z=mad?.6745*Math.abs(n.ppsf-mp)/mad:(dev>.2?9:0);
+    if(dev>.2&&z>2.5&&pool.length>=3){n.f.push(['warn','OUTLIER $/SF']);n.score-=15;n.out=true}
+  });
+  N.forEach(n=>{
+    n.score=Math.max(0,Math.round(n.score));
+    n.st=n.hard?'reject':n.c.use===false?'bench':n.out||n.f.some(x=>x[0]==='warn')?'review':'ok';
+    if(n.c.use===false&&!n.hard)n.f.push(['warn','BENCHED']);
+    if(!n.f.length)n.f.push(['good','CLEAN']);
+  });
+  return N;
+}
+
+function render(){
+  const N=analyze();
+  $('body').innerHTML=N.map((n,i)=>{const c=n.c;return`<tr class="${n.st==='reject'?'reject':''}">
+<td><input type="checkbox" ${c.use===false?'':'checked'} style="width:18px;height:18px" onchange="upd(${c._id},'use',this.checked)"></td>
+<td><input value="${esc(c.address)}" placeholder="Address / MLS" onchange="upd(${c._id},'address',this.value)"></td>
+<td><input value="${esc(c.price)}" placeholder="$0" style="min-width:100px" onchange="this.value=fmt(this.value);upd(${c._id},'price',this.value)"></td>
+<td><input type="number" value="${esc(c.beds)}" style="width:62px" onchange="upd(${c._id},'beds',this.value)"></td>
+<td><input type="number" step=".5" value="${esc(c.baths)}" style="width:66px" onchange="upd(${c._id},'baths',this.value)"></td>
+<td><input type="number" value="${esc(c.sqft)}" style="width:84px" onchange="upd(${c._id},'sqft',this.value)"></td>
+<td><input type="date" value="${esc(c.date)}" onchange="upd(${c._id},'date',this.value)"></td>
+<td class="score" style="color:${n.score>=80?'var(--good)':n.score>=55?'var(--warn)':'var(--bad)'}">${n.score}</td>
+<td>${n.f.map(x=>`<span class="tag ${x[0]}">${x[1]}</span>`).join('')}</td>
+<td><button type="button" class="red" style="padding:6px 9px" onclick="del(${c._id})">✕</button></td></tr>`}).join('');
+  $('cnt').textContent=`(${comps.length}/${MAX})`;$('empty').classList.toggle('hidden',comps.length>0);
+
+  const use=N.filter(n=>n.st==='ok'||n.st==='review');
+  const prices=use.map(n=>n.p),mP=med(prices),mS=med(use.map(n=>n.ppsf));
+  const arv=mS*subj().sqft||0;
+  const lo=prices.length?Math.min(...prices):0,hi=prices.length?Math.max(...prices):0,spread=lo?(hi-lo)/lo:0;
+  let set=use.length?use.reduce((a,n)=>a+n.score,0)/use.length:0;
+  if(use.length<MIN)set=Math.min(set,40);
+  if(spread>.35)set-=10;set=Math.max(0,Math.round(set));
+  const gr=!use.length?'NO DATA':set>=90?'ELITE':set>=75?'STRONG':set>=55?'DECENT':set>=40?'LOOSE':'WEAK';
+  const col=set>=75?'var(--good)':set>=55?'var(--gold)':'var(--bad)';
+  const g=$('gauge');g.style.setProperty('--v',set);g.style.setProperty('--c',col);$('gN').textContent=set;$('gG').textContent=gr;
+  $('kUsed').textContent=use.length;$('kMed').textContent=use.length?money(mP):'—';$('kPpsf').textContent=use.length?'$'+mS.toFixed(0):'—';
+  $('kRange').textContent=use.length?money(lo)+' – '+money(hi):'—';$('kSpread').textContent=use.length?Math.round(spread*100)+'%':'—';
+  $('kSpread').style.color=spread>.35?'var(--bad)':spread>.2?'var(--warn)':'var(--good)';
+  $('kArv').textContent=use.length?money(arv):'—';
+
+  const rej=N.filter(n=>n.st==='reject').length,rev=N.filter(n=>n.st==='review').length;
+  let v='';
+  if(!comps.length)v='<div class="alert info">Add at least 3 comps to run validation.</div>';
+  else if(use.length<MIN)v=`<div class="alert bad">🚨 TOO LOOSE — only ${use.length} usable comp(s). Need ${MIN}+ before trusting this range.</div>`;
+  else if(rej||rev)v=`<div class="alert warn">🟡 ${rej} rejected, ${rev} need review. Range may be loose — check flagged comps.</div>`;
+  else v='<div class="alert good">✅ CLEAN SET — tight, current, and comparable. Lock it in.</div>';
+  $('verdict').innerHTML=v;
+
+  const mx=Math.max(...N.map(n=>n.p),1);
+  $('chart').innerHTML=N.length?N.map((n,i)=>`<div class="bar ${n.st==='reject'||n.st==='bench'?'reject':n.st==='review'?'review':''}" style="height:${Math.max(4,n.p/mx*150)}px"><span>${n.p?'$'+Math.round(n.p/1000)+'k':''}</span><i>#${i+1}</i></div>`).join('')+(mP?`<div class="med" style="bottom:${24+mP/mx*150}px"><em>MEDIAN</em></div>`:''):'<div class="sub" style="margin:auto">Chart appears when comps are added.</div>';
+
+  $('detail').innerHTML=N.length?N.map((n,i)=>`<div style="padding:8px 0;border-bottom:1px solid var(--line)"><b style="color:var(--txt)">#${i+1} ${esc(n.c.address||'(no address)')}</b> — ${money(n.p)}${n.sf?` · $${n.ppsf.toFixed(0)}/sf`:''} · score <b>${n.score}</b> · ${n.st.toUpperCase()}</div>`).join(''):'Add comps to see the breakdown.';
+  deal(arv,use.length>0);
+  window._N=N;window._arv=arv;
+}
+function deal(arv,ok){
+  const mao=arv*(+$('dPct').value||0)/100-(+$('dRep').value||0)-(+$('dFee').value||0);
+  $('kMao').textContent=ok?money(mao):'—';
+  const ask=+$('dAsk').value;
+  $('kGap').textContent=ok&&ask?(ask<=mao?'✅ '+money(mao-ask)+' under':'❌ '+money(ask-mao)+' over'):'—';
+}
+['dPct','dRep','dFee','dAsk'].forEach(i=>$(i).addEventListener('input',()=>deal(window._arv||0,(window._N||[]).some(n=>n.st==='ok'||n.st==='review'))));
+['sBeds','sBaths','sSqft'].forEach(i=>$(i).addEventListener('input',render));
+$('sAddr').addEventListener('input',()=>{document.title=($('sAddr').value||'Comps')+' | Swift Comps Collector™'});
+
+function fmt(v){const n=pm(v);return n?'$'+n.toLocaleString('en-US'):''}
+function upd(id,k,v){const c=comps.find(x=>x._id===id);if(c){c[k]=v;render()}}
+function del(id){comps=comps.filter(c=>c._id!==id);render()}
+function add(d){if(comps.length>=MAX){alert('Max '+MAX+' comps. Remove one first.');return false}
+  comps.push(Object.assign({address:'',price:'',beds:'',baths:'',sqft:'',date:''},d||{},{_id:seq++}));return true}
+$('add').onclick=()=>{add();render()};
+$('clear').onclick=()=>{if(comps.length&&confirm('Remove all comps?')){comps=[];render()}};
+$('demo').onclick=()=>{comps=[];[['1428 Maple Dr',312000,3,2,1520,40],['2210 Oak Ridge Ln',298500,3,2,1480,65],['885 Cedar Ct',325000,3,2,1580,95],['4102 Aspen Blvd',305000,3,2,1495,120],['3391 Birch Way',410000,4,3,2100,150],['1555 Willow St',189000,2,1,980,430]]
+  .forEach(r=>add({address:r[0],price:fmt(r[1]),beds:r[2],baths:r[3],sqft:r[4],date:iso(r[5])}));render()};
+
+document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{
+  document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x===t));
+  ['manual','csv','saved'].forEach(k=>$('p-'+k).classList.toggle('hidden',k!==t.dataset.t));
+  if(t.dataset.t==='saved')list()});
+
+function parseCSVRows(text,delimiter){
+  const rows=[];let row=[],field='',quoted=false;
+  for(let i=0;i<text.length;i++){
+    const ch=text[i],next=text[i+1];
+    if(quoted){
+      if(ch==='"'&&next==='"'){field+='"';i++}
+      else if(ch==='"')quoted=false;
+      else field+=ch;
+    }else{
+      if(ch==='"'&&field==='')quoted=true;
+      else if(ch===delimiter){row.push(field.trim());field=''}
+      else if(ch==='\n'){row.push(field.trim());if(row.some(v=>v!==''))rows.push(row);row=[];field=''}
+      else if(ch!=='\r')field+=ch;
+    }
+  }
+  row.push(field.trim());if(row.some(v=>v!==''))rows.push(row);
+  if(quoted)throw new Error('The file has an opening quote with no matching closing quote.');
+  return rows;
+}
+function cleanNumber(v){
+  const x=String(v??'').replace(/,/g,'').replace(/[^0-9.\-]/g,'');
+  return x===''?'':x;
+}
+function normalizeSaleDate(v){
+  const raw=String(v??'').trim();if(!raw)return '';
+  // Excel stores dates as day counts from 1899-12-30.
+  if(/^\d{5}(?:\.\d+)?$/.test(raw)){
+    const n=Number(raw);if(n>20000&&n<80000)return new Date(Date.UTC(1899,11,30)+Math.round(n)*86400000).toISOString().slice(0,10);
+  }
+  const m=raw.match(/^(\d{1,2})[/-](\d{1,2})[/-](\d{2,4})$/);
+  if(m){let y=Number(m[3]);if(y<100)y+=y<50?2000:1900;const d=new Date(Date.UTC(y,Number(m[1])-1,Number(m[2])));if(d.getUTCFullYear()===y&&d.getUTCMonth()===Number(m[1])-1&&d.getUTCDate()===Number(m[2]))return d.toISOString().slice(0,10)}
+  const parsed=new Date(raw);return isNaN(parsed.getTime())?'':parsed.toISOString().slice(0,10);
+}
+function parseCSV(txt){
+  if(!String(txt||'').trim()){alert('The file is empty.');return}
+  let delimiter=',',rows;
+  const first=String(txt).split(/\r?\n/,1)[0]||'';
+  const counts={',':(first.match(/,/g)||[]).length,'\t':(first.match(/\t/g)||[]).length,';':(first.match(/;/g)||[]).length};
+  delimiter=Object.keys(counts).sort((a,b)=>counts[b]-counts[a])[0];
+  try{rows=parseCSVRows(txt,delimiter)}catch(e){alert('Could not read file: '+e.message);return}
+  if(!rows.length){alert('No rows found in the file.');return}
+  const norm=s=>String(s||'').toLowerCase().replace(/\uFEFF/g,'').replace(/[^a-z0-9]/g,'');
+  const header=rows[0].map(norm);
+  const aliases={
+    address:['address','propertyaddress','streetaddress','mls','listingaddress','fulladdress'],
+    price:['saleprice','soldprice','price','closeprice','soldfor','closedprice','finalsaleprice'],
+    beds:['beds','bed','bedrooms','bedroom','br','totalbedrooms'],
+    baths:['baths','bath','bathrooms','bathroom','ba','totalbaths','totalbathrooms'],
+    sqft:['sqft','squarefeet','livingarea','livingareasqft','livingareasf','buildingarea','grosslivingarea','abovegradesqft','finishedsqft'],
+    date:['solddate','saledate','closedate','closingdate','date','dat esold'.replace(/ /g,'')]
+  };
+  const indexes={};Object.keys(aliases).forEach(k=>indexes[k]=header.findIndex(h=>aliases[k].includes(h)));
+  const hasHeader=indexes.price>=0&&(indexes.date>=0||indexes.beds>=0||indexes.sqft>=0);
+  if(!hasHeader){alert('I could not identify the spreadsheet headers. Please use columns for Address, Date, Price, Living Area, Beds and Baths.');return}
+  const data=rows.slice(1);let imported=0,skipped=0;
+  for(const r of data){
+    if(!r.some(v=>String(v).trim()))continue;
+    if(comps.length>=MAX){skipped++;continue}
+    const get=key=>indexes[key]>=0?(r[indexes[key]]??''):'';
+    const d={
+      address:get('address'),
+      price:fmt(cleanNumber(get('price'))),
+      beds:cleanNumber(get('beds')),
+      baths:cleanNumber(get('baths')),
+      sqft:cleanNumber(get('sqft')),
+      date:normalizeSaleDate(get('date'))
+    };
+    if(!d.price||!d.beds||!d.sqft||!d.date){skipped++;continue}
+    if(add(d))imported++;else skipped++;
+  }
+  render();
+  $('fileStatus').textContent=`Import complete: ${imported} comp(s) added${skipped?`, ${skipped} row(s) skipped`:''}.`;
+  alert(`${imported} comp(s) imported.${skipped?` ${skipped} row(s) skipped because required values were missing or the 6-comp limit was reached.`:''}`);
+}
+$('imp').onclick=()=>parseCSV($('paste').value);
+$('pick').onclick=()=>$('file').click();
+const rd=f=>{
+  if(!f)return;
+  if(!/\.(csv|txt)$/i.test(f.name)){alert('Please choose a .csv or .txt file.');return}
+  if(f.size>5*1024*1024){alert('File is too large. Please use a file smaller than 5 MB.');return}
+  if(!f.size){alert('The selected file is empty.');return}
+  $('fileStatus').textContent=`Reading ${f.name}…`;
+  const r=new FileReader();
+  r.onload=()=>{try{parseCSV(String(r.result||''))}catch(e){$('fileStatus').textContent='Import failed. Please check the file format.';alert('Import failed: '+e.message)}};
+  r.onerror=()=>{$('fileStatus').textContent='Could not read this file. Try saving it as CSV UTF-8.';alert('The browser could not read this file. Try saving it as CSV UTF-8 and upload again.')};
+  r.readAsText(f);
+};
+$('file').onchange=e=>{rd(e.target.files[0]);e.target.value=''};
+const dz=$('drop');
+['dragover','dragenter'].forEach(e=>dz.addEventListener(e,x=>{x.preventDefault();dz.classList.add('over')}));
+['dragleave','drop'].forEach(e=>dz.addEventListener(e,x=>{x.preventDefault();dz.classList.remove('over')}));
+dz.addEventListener('drop',e=>{const f=e.dataTransfer&&e.dataTransfer.files&&e.dataTransfer.files[0];rd(f)});
+
+function store(){try{return JSON.parse(localStorage.getItem('swiftComps')||'[]')}catch(e){return[]}}
+function put(a){try{localStorage.setItem('swiftComps',JSON.stringify(a))}catch(e){alert('Storage unavailable in this browser.')}}
+$('save').onclick=()=>{const a=store();a.unshift({name:$('sAddr').value||'Untitled',at:new Date().toLocaleString(),s:{b:$('sBeds').value,ba:$('sBaths').value,sf:$('sSqft').value},comps});put(a);list()};
+function list(){const a=store();$('savedList').innerHTML=a.length?a.map((s,i)=>`<div class="saved"><span><b>${esc(s.name)}</b> · ${s.comps.length} comps · ${esc(s.at)}</span><span><button onclick="load(${i})">Load</button> <button type="button" class="red" onclick="rm(${i})">✕</button></span></div>`).join(''):'<div class="alert info">No saved sessions yet.</div>'}
+window.load=i=>{const s=store()[i];if(!s)return;$('sAddr').value=s.name==='Untitled'?'':s.name;$('sBeds').value=s.s.b;$('sBaths').value=s.s.ba;$('sSqft').value=s.s.sf;comps=s.comps;seq=Math.max(0,...comps.map(c=>c._id))+1;render();document.querySelector('[data-t=manual]').click()};
+window.rm=i=>{const a=store();a.splice(i,1);put(a);list()};
+
+function report(){const N=window._N||[];
+  return`SWIFT COMPS REPORT\n${$('sAddr').value||'Subject'} | ${$('sBeds').value}bd/${$('sBaths').value}ba/${$('sSqft').value}sf\nScore: ${$('gN').textContent} (${$('gG').textContent})\nMedian: ${$('kMed').textContent} | $/SF: ${$('kPpsf').textContent} | Range: ${$('kRange').textContent}\nEst. ARV: ${$('kArv').textContent} | MAO: ${$('kMao').textContent}\n\n`+N.map((n,i)=>`#${i+1} ${n.c.address||'-'} | ${money(n.p)} | ${n.b}/${n.ba} | ${n.sf}sf | ${n.c.date} | ${n.score} | ${n.st.toUpperCase()} | ${n.f.map(x=>x[1]).join(', ')}`).join('\n')}
+function dl(name,txt,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type}));a.download=name;a.click()}
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(report());alert('Report copied.')}catch(e){prompt('Copy report:',report())}};
+$('expCsv').onclick=()=>dl('comps.csv','Address,Sale Price,Beds,Baths,Sq Ft,Sold Date\n'+comps.map(c=>[c.address,pm(c.price),c.beds,c.baths,c.sqft,c.date].join(',')).join('\n'),'text/csv');
+$('expJson').onclick=()=>dl('comps.json',JSON.stringify({subject:$('sAddr').value,comps},null,2),'application/json');
+render();
+</script></body></html>
