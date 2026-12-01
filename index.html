@@ -185,6 +185,7 @@ td input{padding:6px 8px;font-size:12px;border-width:1px}
 <div class="st"><div class="l">Value Range</div><div class="v" id="kRange" style="font-size:17px">—</div></div>
 <div class="st"><div class="l">Spread</div><div class="v" id="kSpread">—</div></div>
 <div class="st big"><div class="l">Est. ARV</div><div class="v" id="kArv">—</div></div>
+ <div class="st"><div class="l">ARV Calculation Method</div><div class="v" id="kArvMethod" style="font-size:14px">—</div></div>
 </div></div>
 <h3 style="margin:22px 0 0;font-size:14px;letter-spacing:1px;color:var(--gold)">PRICE LINEUP</h3>
 <div class="chart" id="chart"></div>
@@ -198,7 +199,7 @@ td input{padding:6px 8px;font-size:12px;border-width:1px}
 <div class="stats" style="margin-top:14px"><div class="st big"><div class="l">Max Allowable Offer</div><div class="v" id="kMao">—</div></div>
 <div class="st"><div class="l">Ask vs MAO</div><div class="v" id="kGap" style="font-size:17px">—</div></div></div></div>
 
-<div class="card"><h2>Per-Comp Breakdown</h2><div id="detail" class="rules">Add comps to see the breakdown.</div>
+<div class="card"><h2>Per-Comp Breakdown</h2><p class="sub">Automatic ARV rule: use average sold price when every usable comp is within 10% of the subject square footage; otherwise use average price per square foot × subject square footage. At least 3 usable comps are required.</p><div id="detail" class="rules">Add comps to see the breakdown.</div>
 <div class="btns no-print"><button type="button" class="gold" id="copy">📋 Copy Report</button><button id="expCsv">⬇ CSV</button><button type="button" id="printPdf">🖨 Print PDF</button></div>
 <div class="rules"><b style="color:var(--gold)">Grading rules:</b> REJECT = missing data, sq ft &gt;20% off, or sold &gt;12 mo ago. REVIEW = sold 180+ days, bed/bath mismatch, or $/sf outlier (MAD). Score starts at 100 and loses points for every gap. Set grade caps at 40 if fewer than 3 comps are usable.</div></div>
 </div>
@@ -264,7 +265,18 @@ function render(){
 
   const use=N.filter(n=>n.st==='ok'||n.st==='review');
   const prices=use.map(n=>n.p),mP=med(prices),mS=med(use.map(n=>n.ppsf));
-  const arv=mS*subj().sqft||0;
+  const subjectSqft=subj().sqft;
+  // Select one simple ARV method automatically.
+  // Similar-size comps: every usable comp must be within 10% of subject living area.
+  const allWithinTen=!!subjectSqft && use.length>0 &&
+    use.every(n=>n.sf>0 && Math.abs(n.sf-subjectSqft)/subjectSqft<=0.10);
+  const avgSoldPrice=prices.length?prices.reduce((sum,p)=>sum+p,0)/prices.length:0;
+  const avgPpsf=use.length?use.reduce((sum,n)=>sum+n.ppsf,0)/use.length:0;
+  const arv=use.length>=MIN
+    ? (allWithinTen ? avgSoldPrice : (subjectSqft>0 ? avgPpsf*subjectSqft : 0))
+    : 0;
+  const arvMethod=use.length<MIN?'Insufficient comps':
+    allWithinTen?'Average Sold Price':'Average Price / Sq Ft';
   const lo=prices.length?Math.min(...prices):0,hi=prices.length?Math.max(...prices):0,spread=lo?(hi-lo)/lo:0;
   let set=use.length?use.reduce((a,n)=>a+n.score,0)/use.length:0;
   if(use.length<MIN)set=Math.min(set,40);
@@ -275,7 +287,11 @@ function render(){
   $('kUsed').textContent=use.length;$('kMed').textContent=use.length?money(mP):'—';$('kPpsf').textContent=use.length?'$'+mS.toFixed(0):'—';
   $('kRange').textContent=use.length?money(lo)+' – '+money(hi):'—';$('kSpread').textContent=use.length?Math.round(spread*100)+'%':'—';
   $('kSpread').style.color=spread>.35?'var(--bad)':spread>.2?'var(--warn)':'var(--good)';
-  $('kArv').textContent=use.length?money(arv):'—';
+  $('kArv').textContent=arv?money(arv):'—';
+  $('kArvMethod').textContent=arvMethod;
+  $('kArvMethod').title=allWithinTen
+    ? 'All usable comps are within 10% of the subject property square footage.'
+    : 'Comps differ in size, so the CRM uses average sold price per square foot multiplied by subject square footage.';
 
   const rej=N.filter(n=>n.st==='reject').length,rev=N.filter(n=>n.st==='review').length;
   let v='';
@@ -419,7 +435,7 @@ window.load=i=>{const s=store()[i];if(!s)return;$('sAddr').value=s.name==='Untit
 window.rm=i=>{const a=store();a.splice(i,1);put(a);list()};
 
 function report(){const N=window._N||[];
-  return`SWIFT COMPS REPORT\n${$('sAddr').value||'Subject'} | ${$('sBeds').value}bd/${$('sBaths').value}ba/${$('sSqft').value}sf\nScore: ${$('gN').textContent} (${$('gG').textContent})\nMedian: ${$('kMed').textContent} | $/SF: ${$('kPpsf').textContent} | Range: ${$('kRange').textContent}\nEst. ARV: ${$('kArv').textContent} | MAO: ${$('kMao').textContent}\n\n`+N.map((n,i)=>`#${i+1} ${n.c.address||'-'} | ${money(n.p)} | ${n.b}/${n.ba} | ${n.sf}sf | ${n.c.date} | ${n.score} | ${n.st.toUpperCase()} | ${n.f.map(x=>x[1]).join(', ')}`).join('\n')}
+  return`SWIFT COMPS REPORT\n${$('sAddr').value||'Subject'} | ${$('sBeds').value}bd/${$('sBaths').value}ba/${$('sSqft').value}sf\nScore: ${$('gN').textContent} (${$('gG').textContent})\nMedian: ${$('kMed').textContent} | $/SF: ${$('kPpsf').textContent} | Range: ${$('kRange').textContent}\nEst. ARV: ${$('kArv').textContent} | ARV Method: ${$('kArvMethod').textContent} | MAO: ${$('kMao').textContent}\n\n`+N.map((n,i)=>`#${i+1} ${n.c.address||'-'} | ${money(n.p)} | ${n.b}/${n.ba} | ${n.sf}sf | ${n.c.date} | ${n.score} | ${n.st.toUpperCase()} | ${n.f.map(x=>x[1]).join(', ')}`).join('\n')}
 function dl(name,txt,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type}));a.download=name;a.click()}
 $('copy').onclick=async()=>{try{await navigator.clipboard.writeText(report());alert('Report copied.')}catch(e){prompt('Copy report:',report())}};
 $('expCsv').onclick=()=>dl('comps.csv','Address,Sale Price,Beds,Baths,Sq Ft,Sold Date\n'+comps.map(c=>[c.address,pm(c.price),c.beds,c.baths,c.sqft,c.date].join(',')).join('\n'),'text/csv');
